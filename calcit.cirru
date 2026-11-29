@@ -172,7 +172,7 @@
               true $ <> (to-lispy-string data)
                 {} $ :color :red
           :examples $ []
-          :schema $ quote $ Fn respo.schema/States Value (-> respo.schema/Component) (:generics Value) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States Value (-> respo.schema/Component) (:generics Value) (:features :js-ffi :state) (:open :reflect)
         'comp-edn-grid $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-edn-grid (states data)
             div
@@ -491,7 +491,7 @@
                   , 'Tag
               Store :states states :content content :data data :error error :page page
           :examples $ []
-          :schema $ quote $ Fn Input (-> Store) (:generics Input)
+          :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
         'encode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn encode-store (store)
             let
