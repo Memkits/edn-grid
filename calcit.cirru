@@ -33,14 +33,15 @@
                 {} $ :style $ .merge ui/global ui/fullscreen ui/row
                 comp-sidebar page
                 match page
-                  :home $ comp-home content error
-                  :grid $ div
+                  :home $ respo.schema/RenderNode :component $ comp-home content error
+                  :grid $ respo.schema/RenderNode :element $ div
                     {} $ :style $ {} (:padding 4) (:overflow :auto)
                     match data
                       (:some value) (comp-edn-grid states value)
-                      (:none) (comp-edn-grid states nil)
-                  :about $ comp-about
-                  _ $ <> $ str "|unknown: " page
+                      (:none)
+                        comp-edn-grid states $ EdnValue :nil
+                  :about $ respo.schema/RenderNode :component $ comp-about
+                  _ $ respo.schema/RenderNode :element $ <> (str "|unknown: " page)
                 comp-typed-reel (>> states :reel) reel ({}) on-control!
           :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.schema/Op app.schema/Store)
@@ -67,7 +68,7 @@
                         hint-fn $ Fn respo.schema/RespoEvent
                           Fn app.schema/Op $ -> Unit
                           -> Unit
-                        match (try-parse-cirru-edn content)
+                        match (edn:parse content)
                           (:ok data)
                             d! $ app.schema/Op :data data
                           (:err message)
@@ -80,9 +81,9 @@
                         hint-fn $ Fn respo.schema/RespoEvent
                           Fn app.schema/Op $ -> Unit
                           -> Unit
-                        match (try-parse-json content)
+                        match (json:parse content)
                           (:ok data)
-                            d! $ app.schema/Op :data data
+                            d! $ app.schema/Op :data $ app.schema/json->edn data
                           (:err message)
                             d! $ app.schema/Op :error message
                     <> "|Parse JSON"
@@ -141,45 +142,43 @@
           :schema $ quote UnionDef
         'comp-data $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-data (states data)
-            cond
-                map? data
-                comp-map states data
-              (set? data) (comp-set states data)
-              (list? data) (comp-list states data)
-              (nil? data)
-                <> |nil $ {} (:color :red) (:margin "|0 8px")
-              (or (string? data) (number? data) (tag? data) (symbol? data) (bool? data))
-                match (decode-map-as data app.comp.edn-grid/Scalar)
-                  (String data)
-                    <> (to-lispy-string data)
-                      {}
-                        :color $ hsl 130 80 40
-                        :margin "|0 8px"
-                  (Number data)
-                    <> (str data)
-                      {} (:color :blue) (:margin "|0 8px")
-                  (Tag data)
-                    <> (str data)
-                      {}
-                        :color $ hsl 240 80 76
-                        :margin "|0 8px"
-                  (Symbol data)
-                    <> (str data)
-                      {} (:color :red) (:margin "|0 8px")
-                  (Bool data)
-                    <> (str data)
-                      {} $ :color :blue
-              true $ <> (to-lispy-string data)
-                {} $ :color :red
+            div ({})
+              match data
+                (:map m)
+                  respo.schema/RenderNode :component $ comp-map states m
+                (:set s)
+                  respo.schema/RenderNode :component $ comp-set states s
+                (:list xs)
+                  respo.schema/RenderNode :component $ comp-list states xs
+                (:nil)
+                  respo.schema/RenderNode :element $ <> |nil $ {} (:color :red) (:margin "|0 8px")
+                (:string text)
+                  respo.schema/RenderNode :element $ <> (to-lispy-string text)
+                    {}
+                      :color $ hsl 130 80 40
+                      :margin "|0 8px"
+                (:number num)
+                  respo.schema/RenderNode :element $ <> (str num)
+                    {} (:color :blue) (:margin "|0 8px")
+                (:tag tag-name)
+                  respo.schema/RenderNode :element $ <> (str |: tag-name)
+                    {}
+                      :color $ hsl 240 80 76
+                      :margin "|0 8px"
+                (:symbol sym-name)
+                  respo.schema/RenderNode :element $ <> sym-name $ {} (:color :red) (:margin "|0 8px")
+                (:bool flag)
+                  respo.schema/RenderNode :element $ <> (str flag)
+                    {} $ :color :blue
           :examples $ []
-          :schema $ quote $ Fn (Map Dynamic Dynamic) Value (-> respo.schema/Component) (:generics Value) (:features :js-ffi :state) (:open :reflect)
+          :schema $ quote $ Fn respo.schema/States EdnValue (-> respo.schema/Component) (:features :js-ffi :state)
         'comp-edn-grid $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-edn-grid (states data)
             div
               {} $ :style $ {} (:line-height |18px) (:font-family ui/font-code) (:font-size 12)
               comp-data (>> states :root) data
           :examples $ []
-          :schema $ quote $ Fn (Map Dynamic Dynamic) Value (-> respo.schema/Component) (:generics Value) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States EdnValue (-> respo.schema/Component) (:features :js-ffi :state)
         'comp-list $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-list (states data)
             let
@@ -216,16 +215,23 @@
                       respo.core/keyed-element idx $ div ({})
                         comp-data (>> states idx) child
           :examples $ []
-          :schema $ quote $ Fn (Map Dynamic Dynamic) (List Item) (-> respo.schema/Component) (:generics Item) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States (List EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
         'comp-map $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-map (states data)
             let
-                cursor $ decode-map-as
-                  .unwrap-or (&map:get states :cursor) ([])
-                  List app.schema/GridKey
-                state $ decode-map-as
-                  .unwrap-or (&map:get states :data) false
-                  , 'Bool
+                cursor $ match (get states :cursor)
+                  (:some raw)
+                    match
+                      try-decode-map-as raw $ List app.schema/GridKey
+                      (:ok c) c
+                      (:err _) ([])
+                  (:none) ([])
+                state $ match (get states :data)
+                  (:some raw)
+                    match (try-decode-map-as raw Bool)
+                      (:ok b) b
+                      (:err _) false
+                  (:none) false
               div
                 {} $ :style ui/row
                 div $ {}
@@ -245,35 +251,31 @@
                           -> Unit
                         d! $ app.schema/Op :states cursor $ not state
                     <> |folded
-                  data-list->
+                  respo.core/keyed->
                     {} $ :style $ {} (:display :grid) (:grid-template-columns "|1fr 100fr") (:grid-gap |0px)
                       :border-left $ str "|1px solid " $ hsl 200 80 80
                     .foldl
                       -> data (.to-list)
                         map $ fn (pair)
-                          let[] (k child) pair $ []
-                            assert-type
-                              [] k $ div
+                          hint-fn $ Fn (Tuple EdnValue EdnValue)
+                            -> $ List respo.schema/ChildPair
+                          let[] (k child) pair $ let
+                              key-str $ .to-edn k
+                              path $ str key-str |-value
+                            []
+                              respo.core/keyed-element key-str $ div
                                 {} $ :style $ {} (:padding "|2px 4px") (:white-space :nowrap)
-                                comp-data (data-states states k) k
-                              Tuple Dynamic respo.schema/Element
-                            let
-                                path $ str k |-value
-                              assert-type
-                                [] path $ div
-                                  {} $ :style $ {} (:padding "|2px 4px")
-                                  comp-data (>> states path) child
-                                Tuple Dynamic respo.schema/Element
-                      assert-type ([])
-                        List $ Tuple Dynamic respo.schema/Element
+                                comp-data (>> states key-str) k
+                              respo.core/keyed-element path $ div
+                                {} $ :style $ {} (:padding "|2px 4px")
+                                comp-data (>> states path) child
+                      []
                       fn (acc pair)
-                        hint-fn $ Fn
-                          List $ Tuple Dynamic respo.schema/Element
-                          List $ Tuple Dynamic respo.schema/Element
-                          -> $ List $ Tuple Dynamic respo.schema/Element
+                        hint-fn $ Fn (List respo.schema/ChildPair) (List respo.schema/ChildPair)
+                          -> $ List respo.schema/ChildPair
                         .concat acc pair
           :examples $ []
-          :schema $ quote $ Fn (Map Dynamic Dynamic) (Map K V) (-> respo.schema/Component) (:generics K V) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States (Map EdnValue EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
         'comp-set $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-set (states data)
             div
@@ -290,7 +292,7 @@
                     respo.core/keyed-element idx $ div ({})
                       comp-data (>> states idx) child
           :examples $ []
-          :schema $ quote $ Fn (Map Dynamic Dynamic) (Set Item) (-> respo.schema/Component) (:generics Item) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States (Set EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
         'comp-vector $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-vector (states data)
             let
@@ -326,7 +328,7 @@
                     map-indexed data $ fn (idx child)
                       respo.core/keyed-component idx $ comp-data (>> states idx) child
           :examples $ []
-          :schema $ quote $ Fn (Map Dynamic Dynamic) (List Item) (-> respo.schema/Component) (:generics Item) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States (List EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
         'style-folded $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def style-folded
             {}
@@ -366,7 +368,7 @@
           :code $ quote $ defref *reel
             reel.typed/State :base schema/store :store schema/store :records ([]) :pointer None :stopped? false :display? false :merged? false
           :examples $ []
-          :schema $ quote $ Ref (reel.typed/State schema/Op schema/Store)
+          :schema $ quote $ Ref (reel.typed/State schema/Op schema/Store) (:open :cache)
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             reset! *reel $ match op
@@ -378,10 +380,10 @@
           :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
-            if dev? $ load-console-formatter!
+            if dev? $ calcit.js/load-console-formatter!
             match (js-ffi.browser/storage-get |edn-grid)
               (:some raw)
-                match (try-parse-cirru-edn raw)
+                match (try-parse-cirru-edn-as raw app.schema/PersistedStore)
                   (:ok parsed)
                     dispatch! $ app.schema/Op :hydrate-storage $ schema/decode-store parsed
                   (:err message)
@@ -444,7 +446,7 @@
           :code $ quote $ defenum Op
             :states (List app.schema/GridKey) Bool
             :content String
-            :data Dynamic
+            :data EdnValue
             :error String
             :page app.schema/Page
             :hydrate-storage app.schema/Store
@@ -454,15 +456,22 @@
           :code $ quote $ defenum Page (:home) (:grid) (:about)
           :examples $ []
           :schema $ quote EnumDef
+        'PersistedStore $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defstruct PersistedStore (:states EdnValue) (:content String)
+            :data $ Option EdnValue
+            :error $ Option String
+            :page Tag
+          :examples $ []
+          :schema $ quote StructDef
         'ResolvedOp $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion ResolvedOp app.schema/Op reel.typed/Control
           :examples $ []
           :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct Store
-            :states $ Map respo.schema/CoordKey Dynamic
+            :states $ Map respo.schema/CoordKey respo.schema/StateValue
             :content String
-            :data $ Option Dynamic
+            :data $ Option EdnValue
             :error $ Option String
             :page Tag
           :examples $ []
@@ -472,39 +481,90 @@
             {} $ :storage |edn-grid
           :examples $ []
           :schema $ quote $ Map Tag String
-        'decode-store $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn decode-store (raw)
-            let
-                archive $ decode-map-as raw $ Map Tag Dynamic
-                states $ decode-map-as
-                  .unwrap $ &map:get archive :states
-                  Map respo.schema/CoordKey Dynamic
-                content $ decode-map-as
-                  .unwrap $ &map:get archive :content
-                  , 'String
-                data $ &map:get archive :data
-                error $ .and-then (&map:get archive :error)
-                  fn (message)
-                    if (string? message) (Some message) None
-                page $ decode-map-as
-                  .unwrap $ &map:get archive :page
-                  , 'Tag
-              Store :states states :content content :data data :error error :page page
+        'coord-key->edn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn coord-key->edn (k)
+            match k
+              (Tag t)
+                EdnValue :tag $ to-string t
+              (String s) (EdnValue :string s)
+              (Number n) (EdnValue :number n)
           :examples $ []
-          :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
+          :schema $ quote $ Fn respo.schema/CoordKey (-> EdnValue)
+        'decode-store $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn decode-store (persisted)
+            Store :states (edn->states-map persisted.:states) :content persisted.:content :data persisted.:data :error persisted.:error :page persisted.:page
+          :examples $ []
+          :schema $ quote $ Fn PersistedStore (-> Store)
+        'edn->coord-key $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn edn->coord-key (k)
+            match k
+              (:tag t)
+                some-coord-key $ to-tag t
+              (:string s) (some-coord-key s)
+              (:number n) (some-coord-key n)
+              _ None
+          :examples $ []
+          :schema $ quote $ Fn EdnValue
+            -> $ Option respo.schema/CoordKey
+        'edn->state-value $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn edn->state-value (v)
+            match v
+              (:bool b) (respo.schema/state-value b)
+              (:number n) (respo.schema/state-value n)
+              (:string s) (respo.schema/state-value s)
+              (:tag t)
+                respo.schema/state-value $ to-tag t
+              (:symbol s)
+                respo.schema/state-value $ turn-symbol s
+              (:list xs)
+                respo.schema/state-value $ map xs edn->state-value
+              (:set xs)
+                respo.schema/state-value $ map xs edn->state-value
+              (:map m)
+                respo.schema/state-value $ filter-map-kv m $ fn (k val)
+                  hint-fn $ Fn EdnValue EdnValue $ -> (MapEntryDecision respo.schema/StateValue respo.schema/StateValue)
+                  MapEntryDecision :keep (edn->state-value k) (edn->state-value val)
+              (:nil) (respo.schema/state-value false)
+          :examples $ []
+          :schema $ quote $ Fn EdnValue (-> respo.schema/StateValue)
+        'edn->states-map $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn edn->states-map (v)
+            match v
+              (:map m)
+                filter-map-kv m $ fn (k val)
+                  hint-fn $ Fn EdnValue EdnValue $ -> (MapEntryDecision respo.schema/CoordKey respo.schema/StateValue)
+                  match (edn->coord-key k)
+                    (:some ck)
+                      MapEntryDecision :keep ck $ edn->state-value val
+                    (:none) (MapEntryDecision :drop)
+              _ $ {}
+          :examples $ []
+          :schema $ quote $ Fn EdnValue
+            -> $ Map respo.schema/CoordKey respo.schema/StateValue
         'encode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn encode-store (store)
-            let
-                archive $ {} (:states store.:states) (:content store.:content) (:data nil) (:error nil) (:page store.:page)
-                with-data $ match store.:data
-                  (:some value) (assoc archive :data value)
-                  (:none) archive
-              match store.:error
-                (:some message) (assoc with-data :error message)
-                (:none) with-data
+            PersistedStore :states
+              EdnValue :map $ filter-map-kv store.:states $ fn (k v)
+                hint-fn $ Fn respo.schema/CoordKey respo.schema/StateValue $ -> (MapEntryDecision EdnValue EdnValue)
+                MapEntryDecision :keep (coord-key->edn k) (state-value->edn v)
+              , :content store.:content :data store.:data :error store.:error :page store.:page
           :examples $ []
-          :schema $ quote $ Fn Store
-            -> $ Map Tag Dynamic
+          :schema $ quote $ Fn Store (-> PersistedStore)
+        'json->edn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn json->edn (value)
+            match value
+              (:null) (EdnValue :nil)
+              (:bool b) (EdnValue :bool b)
+              (:number n) (EdnValue :number n)
+              (:string s) (EdnValue :string s)
+              (:array xs)
+                EdnValue :list $ map xs json->edn
+              (:object m)
+                EdnValue :map $ filter-map-kv m $ fn (k v)
+                  hint-fn $ Fn String JsonValue $ -> (MapEntryDecision EdnValue EdnValue)
+                  MapEntryDecision :keep (EdnValue :string k) (json->edn v)
+          :examples $ []
+          :schema $ quote $ Fn JsonValue (-> EdnValue)
         'page-tag $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn page-tag (page)
             match page
@@ -513,6 +573,32 @@
               (:about) :about
           :examples $ []
           :schema $ quote $ Fn Page (-> Tag)
+        'some-coord-key $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn some-coord-key (k) (Some k)
+          :examples $ []
+          :schema $ quote $ Fn respo.schema/CoordKey
+            -> $ Option respo.schema/CoordKey
+        'state-value->edn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn state-value->edn (v)
+            match v
+              (Bool b) (EdnValue :bool b)
+              (Number n) (EdnValue :number n)
+              (String s) (EdnValue :string s)
+              (Tag t)
+                EdnValue :tag $ to-string t
+              (Symbol s)
+                EdnValue :symbol $ to-string s
+              (List xs)
+                EdnValue :list $ map xs state-value->edn
+              (Set xs)
+                EdnValue :set $ map xs state-value->edn
+              (Map m)
+                EdnValue :map $ filter-map-kv m $ fn (k val)
+                  hint-fn $ Fn respo.schema/StateValue respo.schema/StateValue $ -> (MapEntryDecision EdnValue EdnValue)
+                  MapEntryDecision :keep (state-value->edn k) (state-value->edn val)
+              _ $ EdnValue :nil
+          :examples $ []
+          :schema $ quote $ Fn respo.schema/StateValue (-> EdnValue)
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             Store :states ({}) :content | :data None :error None :page :home
@@ -549,7 +635,7 @@
             %{} 'TestEntry (:name |data-navigation)
               :code $ quote $ assert= :grid
                 :page $ updater app.schema/store
-                  app.schema/Op :data $ [] 1 2
+                  app.schema/Op :data $ EdnValue :list $ [] (EdnValue :number 1) (EdnValue :number 2)
                   , |id 0
               :tags $ #{} :unit
             %{} 'TestEntry (:name |error-update)
@@ -572,12 +658,11 @@
               :tags $ #{} :unit
             %{} 'TestEntry (:name |storage-hydration)
               :code $ quote $ let
-                  saved $ {}
-                    :states $ {}
-                    :content |saved
-                    :data $ [] 1 2
-                    :error nil
-                    :page :grid
+                  saved $ app.schema/PersistedStore :states
+                    EdnValue :map $ {}
+                    , :content |saved :data
+                      Some $ EdnValue :list $ [] (EdnValue :number 1) (EdnValue :number 2)
+                      , :error None :page :grid
                   restored $ updater app.schema/store
                     app.schema/Op :hydrate-storage $ app.schema/decode-store saved
                     , |id 0
