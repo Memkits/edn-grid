@@ -142,33 +142,34 @@
           :schema $ quote UnionDef
         'comp-data $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-data (states data)
-            match data
-              (:map m)
-                respo.schema/RenderNode :component $ comp-map states m
-              (:set s)
-                respo.schema/RenderNode :component $ comp-set states s
-              (:list xs)
-                respo.schema/RenderNode :component $ comp-list states xs
-              (:nil)
-                respo.schema/RenderNode :element $ <> |nil $ {} (:color :red) (:margin "|0 8px")
-              (:string text)
-                respo.schema/RenderNode :element $ <> (to-lispy-string text)
-                  {}
-                    :color $ hsl 130 80 40
-                    :margin "|0 8px"
-              (:number num)
-                respo.schema/RenderNode :element $ <> (str num)
-                  {} (:color :blue) (:margin "|0 8px")
-              (:tag tag-name)
-                respo.schema/RenderNode :element $ <> (str |: tag-name)
-                  {}
-                    :color $ hsl 240 80 76
-                    :margin "|0 8px"
-              (:symbol sym-name)
-                respo.schema/RenderNode :element $ <> sym-name $ {} (:color :red) (:margin "|0 8px")
-              (:bool flag)
-                respo.schema/RenderNode :element $ <> (str flag)
-                  {} $ :color :blue
+            div ({})
+              match data
+                (:map m)
+                  respo.schema/RenderNode :component $ comp-map states m
+                (:set s)
+                  respo.schema/RenderNode :component $ comp-set states s
+                (:list xs)
+                  respo.schema/RenderNode :component $ comp-list states xs
+                (:nil)
+                  respo.schema/RenderNode :element $ <> |nil $ {} (:color :red) (:margin "|0 8px")
+                (:string text)
+                  respo.schema/RenderNode :element $ <> (to-lispy-string text)
+                    {}
+                      :color $ hsl 130 80 40
+                      :margin "|0 8px"
+                (:number num)
+                  respo.schema/RenderNode :element $ <> (str num)
+                    {} (:color :blue) (:margin "|0 8px")
+                (:tag tag-name)
+                  respo.schema/RenderNode :element $ <> (str |: tag-name)
+                    {}
+                      :color $ hsl 240 80 76
+                      :margin "|0 8px"
+                (:symbol sym-name)
+                  respo.schema/RenderNode :element $ <> sym-name $ {} (:color :red) (:margin "|0 8px")
+                (:bool flag)
+                  respo.schema/RenderNode :element $ <> (str flag)
+                    {} $ :color :blue
           :examples $ []
           :schema $ quote $ Fn respo.schema/States EdnValue (-> respo.schema/Component) (:features :js-ffi :state)
         'comp-edn-grid $ %{} 'CodeEntry (:doc |)
