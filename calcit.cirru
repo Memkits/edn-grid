@@ -257,8 +257,6 @@
                     .foldl
                       -> data (.to-list)
                         map $ fn (pair)
-                          fn-type $ Fn (Tuple EdnValue EdnValue)
-                            -> $ List respo.schema/ChildPair
                           let[] (k child) pair $ let
                               key-str $ .to-edn k
                               path $ str key-str |-value
@@ -270,10 +268,7 @@
                                 {} $ :style $ {} (:padding "|2px 4px")
                                 comp-data (>> states path) child
                       []
-                      fn (acc pair)
-                        fn-type $ Fn (List respo.schema/ChildPair) (List respo.schema/ChildPair)
-                          -> $ List respo.schema/ChildPair
-                        .concat acc pair
+                      fn (acc pair) (.concat acc pair)
           :examples $ []
           :schema $ quote $ Fn respo.schema/States (Map EdnValue EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
         'comp-set $ %{} 'CodeEntry (:doc |)
