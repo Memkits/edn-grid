@@ -55,7 +55,7 @@
               textarea $ {} (:value content) (:placeholder |Content)
                 :style $ .merge ui/textarea ui/flex $ {} (:width 640) (:resize :none) (:font-family ui/font-code) (:flex-shrink 0) (:line-height |1.4em)
                 :on-input $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                   d! $ app.schema/Op :content $ decode-map-as (:value e) 'String
@@ -65,7 +65,7 @@
                   button
                     {} (:style ui/button)
                       :on-click $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn app.schema/Op $ -> Unit
                           -> Unit
                         match (edn:parse content)
@@ -78,7 +78,7 @@
                   button
                     {} (:style ui/button)
                       :on-click $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn app.schema/Op $ -> Unit
                           -> Unit
                         match (json:parse content)
@@ -111,7 +111,7 @@
                   assoc style-entry :color :white
                   , style-entry
                 :on-click $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                   d! $ app.schema/Op :page page
@@ -193,7 +193,7 @@
                 div $ {}
                   :style $ {} (:padding "|2px 4px") (:cursor :pointer)
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     d! $ app.schema/Op :states cursor $ not state
@@ -202,7 +202,7 @@
                   div
                     {} (:style style-folded)
                       :on-click $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn app.schema/Op $ -> Unit
                           -> Unit
                         d! $ app.schema/Op :states cursor $ not state
@@ -237,7 +237,7 @@
                 div $ {}
                   :style $ {} (:padding "|2px 4px") (:cursor :pointer)
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     d! $ app.schema/Op :states cursor $ not state
@@ -246,7 +246,7 @@
                   div
                     {} (:style style-folded)
                       :on-click $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn app.schema/Op $ -> Unit
                           -> Unit
                         d! $ app.schema/Op :states cursor $ not state
@@ -257,7 +257,7 @@
                     .foldl
                       -> data (.to-list)
                         map $ fn (pair)
-                          hint-fn $ Fn (Tuple EdnValue EdnValue)
+                          fn-type $ Fn (Tuple EdnValue EdnValue)
                             -> $ List respo.schema/ChildPair
                           let[] (k child) pair $ let
                               key-str $ .to-edn k
@@ -271,7 +271,7 @@
                                 comp-data (>> states path) child
                       []
                       fn (acc pair)
-                        hint-fn $ Fn (List respo.schema/ChildPair) (List respo.schema/ChildPair)
+                        fn-type $ Fn (List respo.schema/ChildPair) (List respo.schema/ChildPair)
                           -> $ List respo.schema/ChildPair
                         .concat acc pair
           :examples $ []
@@ -308,7 +308,7 @@
                   :style $ {} (:padding "|2px 4px") (:cursor :pointer)
                   :inner-text |[]
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     d! $ app.schema/Op :states cursor $ not state
@@ -316,7 +316,7 @@
                   div
                     {} (:style style-folded)
                       :on-click $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn app.schema/Op $ -> Unit
                           -> Unit
                         d! $ app.schema/Op :states cursor $ not state
@@ -424,7 +424,7 @@
             render-with! mount-target
               fn () $ comp-container @*reel on-control!
               fn (op)
-                hint-fn $ Fn schema/Op $ -> Unit
+                fn-type $ Fn schema/Op $ -> Unit
                 dispatch! op
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -523,7 +523,7 @@
                 respo.schema/state-value $ map xs edn->state-value
               (:map m)
                 respo.schema/state-value $ filter-map-kv m $ fn (k val)
-                  hint-fn $ Fn EdnValue EdnValue $ -> (MapEntryDecision respo.schema/StateValue respo.schema/StateValue)
+                  fn-type $ Fn EdnValue EdnValue $ -> (MapEntryDecision respo.schema/StateValue respo.schema/StateValue)
                   MapEntryDecision :keep (edn->state-value k) (edn->state-value val)
               (:nil) (respo.schema/state-value false)
           :examples $ []
@@ -533,7 +533,7 @@
             match v
               (:map m)
                 filter-map-kv m $ fn (k val)
-                  hint-fn $ Fn EdnValue EdnValue $ -> (MapEntryDecision respo.schema/CoordKey respo.schema/StateValue)
+                  fn-type $ Fn EdnValue EdnValue $ -> (MapEntryDecision respo.schema/CoordKey respo.schema/StateValue)
                   match (edn->coord-key k)
                     (:some ck)
                       MapEntryDecision :keep ck $ edn->state-value val
@@ -546,7 +546,7 @@
           :code $ quote $ defn encode-store (store)
             PersistedStore :states
               EdnValue :map $ filter-map-kv store.:states $ fn (k v)
-                hint-fn $ Fn respo.schema/CoordKey respo.schema/StateValue $ -> (MapEntryDecision EdnValue EdnValue)
+                fn-type $ Fn respo.schema/CoordKey respo.schema/StateValue $ -> (MapEntryDecision EdnValue EdnValue)
                 MapEntryDecision :keep (coord-key->edn k) (state-value->edn v)
               , :content store.:content :data store.:data :error store.:error :page store.:page
           :examples $ []
@@ -562,7 +562,7 @@
                 EdnValue :list $ map xs json->edn
               (:object m)
                 EdnValue :map $ filter-map-kv m $ fn (k v)
-                  hint-fn $ Fn String JsonValue $ -> (MapEntryDecision EdnValue EdnValue)
+                  fn-type $ Fn String JsonValue $ -> (MapEntryDecision EdnValue EdnValue)
                   MapEntryDecision :keep (EdnValue :string k) (json->edn v)
           :examples $ []
           :schema $ quote $ Fn JsonValue (-> EdnValue)
@@ -595,7 +595,7 @@
                 EdnValue :set $ map xs state-value->edn
               (Map m)
                 EdnValue :map $ filter-map-kv m $ fn (k val)
-                  hint-fn $ Fn respo.schema/StateValue respo.schema/StateValue $ -> (MapEntryDecision EdnValue EdnValue)
+                  fn-type $ Fn respo.schema/StateValue respo.schema/StateValue $ -> (MapEntryDecision EdnValue EdnValue)
                   MapEntryDecision :keep (state-value->edn k) (state-value->edn val)
               _ $ EdnValue :nil
           :examples $ []
