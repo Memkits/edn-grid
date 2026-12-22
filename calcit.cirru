@@ -3,14 +3,13 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |respo-feather.calcit/ |js-ffi/
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'comp-about $ %{} 'CodeEntry (:doc |)
+        'comp-about $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-about ()
             div
               {} $ :style $ {} (:padding 8)
@@ -18,9 +17,8 @@
               a
                 {} (:href |https://github.com/Memkits/edn-grid) (:target |_blank)
                 <> |Memkits/edn-grid
-          :examples $ []
           :schema $ quote $ Fn (-> respo.schema/Component) (:features :js-ffi)
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
                 store $ :store reel
@@ -43,12 +41,11 @@
                   :about $ respo.schema/RenderNode :component $ comp-about
                   _ $ respo.schema/RenderNode :element $ <> (str "|unknown: " page)
                 comp-typed-reel (>> states :reel) reel ({}) on-control!
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.schema/Op app.schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :js-ffi :state
-        'comp-home $ %{} 'CodeEntry (:doc |)
+        'comp-home $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-home (content error)
             div
               {} $ :style $ .merge ui/flex ui/row
@@ -89,9 +86,8 @@
                     <> "|Parse JSON"
                 .map error $ fn (message)
                   <> message $ {} $ :color :red
-          :examples $ []
           :schema $ quote $ Fn String (Option String) (-> respo.schema/Component) (:features :js-ffi)
-        'comp-sidebar $ %{} 'CodeEntry (:doc |)
+        'comp-sidebar $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-sidebar (page)
             div
               {} $ :style $ {}
@@ -100,9 +96,8 @@
               render-icon (app.schema/Page :home) :home page
               render-icon (app.schema/Page :grid) :grid page
               render-icon (app.schema/Page :about) :info page
-          :examples $ []
           :schema $ quote $ Fn Tag (-> respo.schema/Component) (:features :js-ffi)
-        'render-icon $ %{} 'CodeEntry (:doc |)
+        'render-icon $ %{} 'CodeEntry
           :code $ quote $ defn render-icon (page icon-name current-page)
             div
               {}
@@ -116,31 +111,27 @@
                     -> Unit
                   d! $ app.schema/Op :page page
               comp-i icon-name 14 $ hsl 400 80 80
-          :examples $ []
           :schema $ quote $ Fn app.schema/Page Tag Tag (-> respo.schema/Element) (:features :js-ffi)
-        'style-entry $ %{} 'CodeEntry (:doc |)
+        'style-entry $ %{} 'CodeEntry
           :code $ quote $ def style-entry
             .merge ui/center $ {} (:font-size 32) (:height 48) (:width 40) (:cursor :pointer)
               :color $ hsl 0 0 70
-          :examples $ []
           :schema $ quote $ Map Tag respo-ui.schema/StyleValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            respo-ui.core :refer $ hsl
-            respo-ui.core :as ui
-            respo.core :refer $ defcomp >> <> div button textarea span a
-            respo.comp.space :refer $ space-x
-            reel.comp.reel :refer $ comp-typed-reel
-            feather.core :refer $ comp-i
-            app.comp.edn-grid :refer $ comp-edn-grid
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          respo-ui.core :refer $ hsl
+          respo-ui.core :as ui
+          respo.core :refer $ defcomp >> <> div button textarea span a
+          respo.comp.space :refer $ space-x
+          reel.comp.reel :refer $ comp-typed-reel
+          feather.core :refer $ comp-i
+          app.comp.edn-grid :refer $ comp-edn-grid
     'app.comp.edn-grid $ %{} 'FileEntry
       :defs $ {}
-        'Scalar $ %{} 'CodeEntry (:doc |)
+        'Scalar $ %{} 'CodeEntry
           :code $ quote $ defunion Scalar String Number Tag Symbol Bool
-          :examples $ []
           :schema $ quote UnionDef
-        'comp-data $ %{} 'CodeEntry (:doc |)
+        'comp-data $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-data (states data)
             div ({})
               match data
@@ -170,16 +161,14 @@
                 (:bool flag)
                   respo.schema/RenderNode :element $ <> (str flag)
                     {} $ :color :blue
-          :examples $ []
           :schema $ quote $ Fn respo.schema/States EdnValue (-> respo.schema/Component) (:features :js-ffi :state)
-        'comp-edn-grid $ %{} 'CodeEntry (:doc |)
+        'comp-edn-grid $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-edn-grid (states data)
             div
               {} $ :style $ {} (:line-height |18px) (:font-family ui/font-code) (:font-size 12)
               comp-data (>> states :root) data
-          :examples $ []
           :schema $ quote $ Fn respo.schema/States EdnValue (-> respo.schema/Component) (:features :js-ffi :state)
-        'comp-list $ %{} 'CodeEntry (:doc |)
+        'comp-list $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-list (states data)
             let
                 cursor $ decode-map-as
@@ -214,9 +203,8 @@
                     map-indexed data $ fn (idx child)
                       respo.core/keyed-element idx $ div ({})
                         comp-data (>> states idx) child
-          :examples $ []
           :schema $ quote $ Fn respo.schema/States (List EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
-        'comp-map $ %{} 'CodeEntry (:doc |)
+        'comp-map $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-map (states data)
             let
                 cursor $ match (get states :cursor)
@@ -269,9 +257,8 @@
                                 comp-data (>> states path) child
                       []
                       fn (acc pair) (.concat acc pair)
-          :examples $ []
           :schema $ quote $ Fn respo.schema/States (Map EdnValue EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
-        'comp-set $ %{} 'CodeEntry (:doc |)
+        'comp-set $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-set (states data)
             div
               {} $ :style ui/row
@@ -286,9 +273,8 @@
                   fn (idx child)
                     respo.core/keyed-element idx $ div ({})
                       comp-data (>> states idx) child
-          :examples $ []
           :schema $ quote $ Fn respo.schema/States (Set EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
-        'comp-vector $ %{} 'CodeEntry (:doc |)
+        'comp-vector $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-vector (states data)
             let
                 cursor $ decode-map-as
@@ -322,9 +308,8 @@
                       :padding "|2px 4px"
                     map-indexed data $ fn (idx child)
                       respo.core/keyed-component idx $ comp-data (>> states idx) child
-          :examples $ []
           :schema $ quote $ Fn respo.schema/States (List EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
-        'style-folded $ %{} 'CodeEntry (:doc |)
+        'style-folded $ %{} 'CodeEntry
           :code $ quote $ def style-folded
             {}
               :background-color $ hsl 260 80 70
@@ -335,36 +320,31 @@
               :height |20px
               :border-radius |2px
               :cursor :pointer
-          :examples $ []
           :schema $ quote $ Map Tag respo.schema/CssValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.edn-grid
-          :require
-            respo-ui.core :refer $ hsl
-            respo-ui.core :as ui
-            respo.core :refer $ defcomp >> list-> <> div data-states data-list->
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.edn-grid $ :require
+          respo-ui.core :refer $ hsl
+          respo-ui.core :as ui
+          respo.core :refer $ defcomp >> list-> <> div data-states data-list->
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} (:dev-ui |http://localhost:8100/main-fonts.css) (:release-ui |http://cdn.tiye.me/favored-fonts/main-fonts.css) (:cdn-url |https://cos-sh.tiye.me/Memkits/edn-grid/) (:title "|EDN Grid") (:icon |http://cdn.tiye.me/logo/memkits.png) (:storage-key |edn-grid)
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel
             reel.typed/State :base schema/store :store schema/store :records ([]) :pointer None :stopped? false :display? false :merged? false
-          :examples $ []
           :schema $ quote $ Ref (reel.typed/State schema/Op schema/Store)
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             reset! *reel $ match op
               (reel.typed/Control control) (reel.typed/apply-control app.updater/updater @*reel control)
@@ -372,9 +352,8 @@
                 reel.typed/record-op app.updater/updater @*reel action (generate-id!) (js-ffi.shared/now-ms)
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             if dev? $ calcit.js/load-console-formatter!
             match (js-ffi.browser/storage-get |edn-grid)
@@ -390,55 +369,47 @@
             js-ffi.browser/add-event-listener! |beforeunload $ fn (_) (persist-storage!)
             println "|App started."
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ def mount-target
             .unwrap $ respo.ffi.browser/query-selector |.app
-          :examples $ []
           :schema $ quote respo.dom/DomElement
-        'on-control! $ %{} 'CodeEntry (:doc |)
+        'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control) (dispatch! control)
-          :examples $ []
           :schema $ quote $ Fn reel.typed/Control (-> Unit) (:features :io :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             js-ffi.browser/storage-set! |edn-grid $ format-cirru-edn $ schema/encode-store (:store @*reel)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! () (clear-cache!)
             reset! *reel $ reel.typed/refresh app.updater/updater @*reel schema/store
             render-app!
             println "|Code updated."
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! mount-target
               fn () $ comp-container @*reel on-control!
               fn (op)
                 fn-type $ Fn schema/Op $ -> Unit
                 dispatch! op
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render-with! clear-cache!
-            app.comp.container :refer $ comp-container
-            app.schema :as schema
-            reel.util :refer $ listen-devtools-toggle!
-            app.config :refer $ dev?
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render-with! clear-cache!
+          app.comp.container :refer $ comp-container
+          app.schema :as schema
+          reel.util :refer $ listen-devtools-toggle!
+          app.config :refer $ dev?
     'app.schema $ %{} 'FileEntry
       :defs $ {}
         'GridKey $ %{} 'CodeEntry
           :doc "|An EDN Grid state path segment, including scalar and collection keys used by fold/edit callbacks."
           :code $ quote $ defunion GridKey Tag String Number Bool Symbol (List GridKey) (Map GridKey GridKey) (Set GridKey)
-          :examples $ []
           :schema $ quote UnionDef
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List app.schema/GridKey) Bool
             :content String
@@ -446,52 +417,44 @@
             :error String
             :page app.schema/Page
             :hydrate-storage app.schema/Store
-          :examples $ []
           :schema $ quote EnumDef
-        'Page $ %{} 'CodeEntry (:doc |)
+        'Page $ %{} 'CodeEntry
           :code $ quote $ defenum Page (:home) (:grid) (:about)
-          :examples $ []
           :schema $ quote EnumDef
-        'PersistedStore $ %{} 'CodeEntry (:doc |)
+        'PersistedStore $ %{} 'CodeEntry
           :code $ quote $ defstruct PersistedStore (:states EdnValue) (:content String)
             :data $ Option EdnValue
             :error $ Option String
             :page Tag
-          :examples $ []
           :schema $ quote StructDef
-        'ResolvedOp $ %{} 'CodeEntry (:doc |)
+        'ResolvedOp $ %{} 'CodeEntry
           :code $ quote $ defunion ResolvedOp app.schema/Op reel.typed/Control
-          :examples $ []
           :schema $ quote UnionDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store
             :states $ Map respo.schema/CoordKey respo.schema/StateValue
             :content String
             :data $ Option EdnValue
             :error $ Option String
             :page Tag
-          :examples $ []
           :schema $ quote StructDef
-        'config $ %{} 'CodeEntry (:doc |)
+        'config $ %{} 'CodeEntry
           :code $ quote $ def config
             {} $ :storage |edn-grid
-          :examples $ []
           :schema $ quote $ Map Tag String
-        'coord-key->edn $ %{} 'CodeEntry (:doc |)
+        'coord-key->edn $ %{} 'CodeEntry
           :code $ quote $ defn coord-key->edn (k)
             match k
               (Tag t)
                 EdnValue :tag $ to-string t
               (String s) (EdnValue :string s)
               (Number n) (EdnValue :number n)
-          :examples $ []
           :schema $ quote $ Fn respo.schema/CoordKey (-> EdnValue)
-        'decode-store $ %{} 'CodeEntry (:doc |)
+        'decode-store $ %{} 'CodeEntry
           :code $ quote $ defn decode-store (persisted)
             Store :states (edn->states-map persisted.:states) :content persisted.:content :data persisted.:data :error persisted.:error :page persisted.:page
-          :examples $ []
           :schema $ quote $ Fn PersistedStore (-> Store)
-        'edn->coord-key $ %{} 'CodeEntry (:doc |)
+        'edn->coord-key $ %{} 'CodeEntry
           :code $ quote $ defn edn->coord-key (k)
             match k
               (:tag t)
@@ -499,10 +462,9 @@
               (:string s) (some-coord-key s)
               (:number n) (some-coord-key n)
               _ None
-          :examples $ []
           :schema $ quote $ Fn EdnValue
             -> $ Option respo.schema/CoordKey
-        'edn->state-value $ %{} 'CodeEntry (:doc |)
+        'edn->state-value $ %{} 'CodeEntry
           :code $ quote $ defn edn->state-value (v)
             match v
               (:bool b) (respo.schema/state-value b)
@@ -521,9 +483,8 @@
                   fn-type $ Fn EdnValue EdnValue $ -> (MapEntryDecision respo.schema/StateValue respo.schema/StateValue)
                   MapEntryDecision :keep (edn->state-value k) (edn->state-value val)
               (:nil) (respo.schema/state-value false)
-          :examples $ []
           :schema $ quote $ Fn EdnValue (-> respo.schema/StateValue)
-        'edn->states-map $ %{} 'CodeEntry (:doc |)
+        'edn->states-map $ %{} 'CodeEntry
           :code $ quote $ defn edn->states-map (v)
             match v
               (:map m)
@@ -534,19 +495,17 @@
                       MapEntryDecision :keep ck $ edn->state-value val
                     (:none) (MapEntryDecision :drop)
               _ $ {}
-          :examples $ []
           :schema $ quote $ Fn EdnValue
             -> $ Map respo.schema/CoordKey respo.schema/StateValue
-        'encode-store $ %{} 'CodeEntry (:doc |)
+        'encode-store $ %{} 'CodeEntry
           :code $ quote $ defn encode-store (store)
             PersistedStore :states
               EdnValue :map $ filter-map-kv store.:states $ fn (k v)
                 fn-type $ Fn respo.schema/CoordKey respo.schema/StateValue $ -> (MapEntryDecision EdnValue EdnValue)
                 MapEntryDecision :keep (coord-key->edn k) (state-value->edn v)
               , :content store.:content :data store.:data :error store.:error :page store.:page
-          :examples $ []
           :schema $ quote $ Fn Store (-> PersistedStore)
-        'json->edn $ %{} 'CodeEntry (:doc |)
+        'json->edn $ %{} 'CodeEntry
           :code $ quote $ defn json->edn (value)
             match value
               (:null) (EdnValue :nil)
@@ -559,22 +518,19 @@
                 EdnValue :map $ filter-map-kv m $ fn (k v)
                   fn-type $ Fn String JsonValue $ -> (MapEntryDecision EdnValue EdnValue)
                   MapEntryDecision :keep (EdnValue :string k) (json->edn v)
-          :examples $ []
           :schema $ quote $ Fn JsonValue (-> EdnValue)
-        'page-tag $ %{} 'CodeEntry (:doc |)
+        'page-tag $ %{} 'CodeEntry
           :code $ quote $ defn page-tag (page)
             match page
               (:home) :home
               (:grid) :grid
               (:about) :about
-          :examples $ []
           :schema $ quote $ Fn Page (-> Tag)
-        'some-coord-key $ %{} 'CodeEntry (:doc |)
+        'some-coord-key $ %{} 'CodeEntry
           :code $ quote $ defn some-coord-key (k) (Some k)
-          :examples $ []
           :schema $ quote $ Fn respo.schema/CoordKey
             -> $ Option respo.schema/CoordKey
-        'state-value->edn $ %{} 'CodeEntry (:doc |)
+        'state-value->edn $ %{} 'CodeEntry
           :code $ quote $ defn state-value->edn (v)
             match v
               (Bool b) (EdnValue :bool b)
@@ -593,18 +549,16 @@
                   fn-type $ Fn respo.schema/StateValue respo.schema/StateValue $ -> (MapEntryDecision EdnValue EdnValue)
                   MapEntryDecision :keep (state-value->edn k) (state-value->edn val)
               _ $ EdnValue :nil
-          :examples $ []
           :schema $ quote $ Fn respo.schema/StateValue (-> EdnValue)
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             Store :states ({}) :content | :data None :error None :page :home
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor s)
@@ -621,7 +575,6 @@
                 assoc store :page $ app.schema/page-tag p
               (:hydrate-storage d) d
               _ store
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
           :tests $ []
             %{} 'TestEntry (:name |content-update)
@@ -664,5 +617,5 @@
                     , |id 0
                 assert= saved $ app.schema/encode-store restored
               :tags $ #{} :unit
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater
