@@ -6,6 +6,8 @@ EDN Grid(Under development)
 
 Demo http://repo.memkits.org/edn-grid/
 
+Browse `calcit.cirru` source online: <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/edn-grid" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>.
+
 ### 使用者影响
 
 升级到正式 Calcit 和 `@calcit/procs` **0.62.0-rc.1** 后，请重新安装依赖、编译并刷新。JSON/EDN 解析、错误提示、折叠与展开和 `edn-grid` Map 存档沿用原有行为。恢复存档后才注册离页保存。
