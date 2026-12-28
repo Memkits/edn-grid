@@ -22,7 +22,10 @@
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
                 store $ :store reel
-                states store.:states
+                states $ bind-states-value-op store.:states $ fn (cursor next-state)
+                  app.schema/Op :states cursor $ match next-state
+                    (Bool b) b
+                    _ false
                 page store.:page
                 content store.:content
                 error store.:error
@@ -126,6 +129,7 @@
           reel.comp.reel :refer $ comp-typed-reel
           feather.core :refer $ comp-i
           app.comp.edn-grid :refer $ comp-edn-grid
+          respo.hooks :refer $ bind-states-value-op
     'app.comp.edn-grid $ %{} 'FileEntry
       :defs $ {}
         'Scalar $ %{} 'CodeEntry
@@ -171,30 +175,27 @@
         'comp-list $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-list (states data)
             let
-                cursor $ decode-map-as
-                  .unwrap-or (&map:get states :cursor) ([])
-                  List app.schema/GridKey
-                state $ decode-map-as
-                  .unwrap-or (&map:get states :data) false
-                  , 'Bool
+                folded $ use-toggle states false
               div
                 {} $ :style ui/row
                 div $ {}
                   :style $ {} (:padding "|2px 4px") (:cursor :pointer)
                   :on-click $ fn (e d!)
                     fn-type $ Fn respo.schema/RespoEvent
-                      Fn app.schema/Op $ -> Unit
+                      Fn app.schema/Op (-> Unit) (:features :io :state)
                       -> Unit
-                    d! $ app.schema/Op :states cursor $ not state
+                      :features :io :state
+                    .toggle! folded d!
                   :inner-text "|()"
-                if state
+                if (.on? folded)
                   div
                     {} (:style style-folded)
                       :on-click $ fn (e d!)
                         fn-type $ Fn respo.schema/RespoEvent
-                          Fn app.schema/Op $ -> Unit
+                          Fn app.schema/Op (-> Unit) (:features :io :state)
                           -> Unit
-                        d! $ app.schema/Op :states cursor $ not state
+                          :features :io :state
+                        .toggle! folded d!
                     <> |folded
                   respo.core/keyed->
                     {} $ :style $ {}
@@ -277,12 +278,7 @@
         'comp-vector $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-vector (states data)
             let
-                cursor $ decode-map-as
-                  .unwrap-or (&map:get states :cursor) ([])
-                  List app.schema/GridKey
-                state $ decode-map-as
-                  .unwrap-or (&map:get states :data) false
-                  , 'Bool
+                folded $ use-toggle states false
               div
                 {} $ :style ui/row
                 div $ {}
@@ -290,17 +286,19 @@
                   :inner-text |[]
                   :on-click $ fn (e d!)
                     fn-type $ Fn respo.schema/RespoEvent
-                      Fn app.schema/Op $ -> Unit
+                      Fn app.schema/Op (-> Unit) (:features :io :state)
                       -> Unit
-                    d! $ app.schema/Op :states cursor $ not state
-                if state
+                      :features :io :state
+                    .toggle! folded d!
+                if (.on? folded)
                   div
                     {} (:style style-folded)
                       :on-click $ fn (e d!)
                         fn-type $ Fn respo.schema/RespoEvent
-                          Fn app.schema/Op $ -> Unit
+                          Fn app.schema/Op (-> Unit) (:features :io :state)
                           -> Unit
-                        d! $ app.schema/Op :states cursor $ not state
+                          :features :io :state
+                        .toggle! folded d!
                     <> |folded
                   respo.core/keyed->
                     {} $ :style $ {}
@@ -326,6 +324,7 @@
           respo-ui.core :refer $ hsl
           respo-ui.core :as ui
           respo.core :refer $ defcomp >> list-> <> div data-states data-list->
+          respo.hooks :refer $ use-toggle
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'dev? $ %{} 'CodeEntry
@@ -599,7 +598,7 @@
               :tags $ #{} :unit
             %{} 'TestEntry (:name |fold-state-roundtrip)
               :code $ quote $ let
-                  cursor $ [] :root false
+                  cursor $ assert-type ([] :root false) (List app.schema/GridKey)
                   folded $ updater app.schema/store (app.schema/Op :states cursor true) |fold 0
                   restored $ app.schema/decode-store $ app.schema/encode-store folded
                 assert= (Some true)
