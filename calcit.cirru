@@ -17,7 +17,7 @@
               a
                 {} (:href |https://github.com/Memkits/edn-grid) (:target |_blank)
                 <> |Memkits/edn-grid
-          :schema $ quote $ Fn (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
@@ -47,7 +47,7 @@
           :schema $ quote $ Fn (reel.typed/State app.schema/Op app.schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
-            :features :js-ffi :state
+            :features :io :js-ffi :state
         'comp-home $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-home (content error)
             div
@@ -89,7 +89,7 @@
                     <> "|Parse JSON"
                 .map error $ fn (message)
                   <> message $ {} $ :color :red
-          :schema $ quote $ Fn String (Option String) (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn String (Option String) (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-sidebar $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-sidebar (page)
             div
@@ -99,7 +99,7 @@
               render-icon (app.schema/Page :home) :home page
               render-icon (app.schema/Page :grid) :grid page
               render-icon (app.schema/Page :about) :info page
-          :schema $ quote $ Fn Tag (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn Tag (-> respo.schema/Component) (:features :io :js-ffi :state)
         'render-icon $ %{} 'CodeEntry
           :code $ quote $ defn render-icon (page icon-name current-page)
             div
@@ -114,7 +114,7 @@
                     -> Unit
                   d! $ app.schema/Op :page page
               comp-i icon-name 14 $ hsl 400 80 80
-          :schema $ quote $ Fn app.schema/Page Tag Tag (-> respo.schema/Element) (:features :js-ffi)
+          :schema $ quote $ Fn app.schema/Page Tag Tag (-> respo.schema/Element) (:features :io :js-ffi :state)
         'style-entry $ %{} 'CodeEntry
           :code $ quote $ def style-entry
             .merge ui/center $ {} (:font-size 32) (:height 48) (:width 40) (:cursor :pointer)
@@ -165,13 +165,13 @@
                 (:bool flag)
                   respo.schema/RenderNode :element $ <> (str flag)
                     {} $ :color :blue
-          :schema $ quote $ Fn respo.schema/States EdnValue (-> respo.schema/Component) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States EdnValue (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-edn-grid $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-edn-grid (states data)
             div
               {} $ :style $ {} (:line-height |18px) (:font-family ui/font-code) (:font-size 12)
               comp-data (>> states :root) data
-          :schema $ quote $ Fn respo.schema/States EdnValue (-> respo.schema/Component) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States EdnValue (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-list $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-list (states data)
             let
@@ -204,7 +204,7 @@
                     map-indexed data $ fn (idx child)
                       respo.core/keyed-element idx $ div ({})
                         comp-data (>> states idx) child
-          :schema $ quote $ Fn respo.schema/States (List EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States (List EdnValue) (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-map $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-map (states data)
             let
@@ -258,7 +258,7 @@
                                 comp-data (>> states path) child
                       []
                       fn (acc pair) (.concat acc pair)
-          :schema $ quote $ Fn respo.schema/States (Map EdnValue EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States (Map EdnValue EdnValue) (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-set $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-set (states data)
             div
@@ -274,7 +274,7 @@
                   fn (idx child)
                     respo.core/keyed-element idx $ div ({})
                       comp-data (>> states idx) child
-          :schema $ quote $ Fn respo.schema/States (Set EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States (Set EdnValue) (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-vector $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-vector (states data)
             let
@@ -306,7 +306,7 @@
                       :padding "|2px 4px"
                     map-indexed data $ fn (idx child)
                       respo.core/keyed-component idx $ comp-data (>> states idx) child
-          :schema $ quote $ Fn respo.schema/States (List EdnValue) (-> respo.schema/Component) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States (List EdnValue) (-> respo.schema/Component) (:features :io :js-ffi :state)
         'style-folded $ %{} 'CodeEntry
           :code $ quote $ def style-folded
             {}
